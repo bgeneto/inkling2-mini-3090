@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One chat completion against a running server. Run on the host, from the repo root.
 set -euo pipefail
-PORT=${PORT:-8000}
+PORT=${PORT:-8001}
 HOST=${HOST:-127.0.0.1}
 KEY=${VLLM_API_KEY:-}
 if [ -z "$KEY" ] && [ -f data/state/api-key ]; then

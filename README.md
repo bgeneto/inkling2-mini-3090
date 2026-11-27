@@ -18,14 +18,14 @@ docker compose up -d
 docker compose logs -f
 ```
 
-The API is `http://127.0.0.1:8000/v1` and the model name is `inkling-2-mini`. If `VLLM_API_KEY` is empty, the first boot writes a key to `data/state/api-key` and prints it in the log.
+The API listens on `0.0.0.0:8001` (`http://<server>:8001/v1`). The model name is `inkling-2-mini`. If `VLLM_API_KEY` is empty, the first boot writes a key to `data/state/api-key` and prints it in the log.
 
 ```bash
 bash scripts/smoke.sh
 ```
 
 ```bash
-curl http://127.0.0.1:8000/v1/chat/completions \
+curl http://127.0.0.1:8001/v1/chat/completions \
   -H "Authorization: Bearer $(cat data/state/api-key)" \
   -H 'Content-Type: application/json' \
   -d '{
@@ -74,8 +74,8 @@ Code is faster because the drafter accepts more tokens. Prefill on those runs al
 |---|---|---|
 | `PROFILE` | `auto` | Profile from the table |
 | `NVIDIA_VISIBLE_DEVICES` | `0` | Which GPU the container sees. `0,1` or `all` for two cards |
-| `BIND_ADDRESS` | `127.0.0.1` | `0.0.0.0` to listen on the LAN |
-| `PORT` | `8000` | Host port |
+| `BIND_ADDRESS` | `0.0.0.0` | Interface the published port binds |
+| `PORT` | `8001` | Host and container port |
 | `VLLM_API_KEY` | generated | Bearer token. Empty keeps the key already in `data/state/api-key` |
 | `HF_TOKEN` | empty | Hub token. The checkpoint is public; a token only raises the rate limit |
 | `WARMUP` | `1` | `0` skips the post-boot kernel warm-up |

@@ -14,12 +14,10 @@ import urllib.error
 import urllib.request
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--port", type=int, default=8000)
 parser.add_argument("--tokens", type=int, default=34000)
 parser.add_argument("--streams", type=int, default=8)
 args = parser.parse_args()
 
-URL = f"http://127.0.0.1:{args.port}/v1/completions"
 MODEL = os.environ.get("INKLING_MODEL", "inkling-2-mini")
 KEY = os.environ.get("VLLM_API_KEY", "")
 
@@ -33,7 +31,10 @@ def req(prompt, n, temperature=0):
     if KEY:
         headers["Authorization"] = f"Bearer {KEY}"
     started = time.time()
-    urllib.request.urlopen(urllib.request.Request(URL, data, headers), timeout=900).read()
+    urllib.request.urlopen(
+        urllib.request.Request("http://127.0.0.1:8001/v1/completions", data, headers),
+        timeout=900,
+    ).read()
     return time.time() - started
 
 

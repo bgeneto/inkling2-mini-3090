@@ -237,7 +237,7 @@ args=(
   --enable-prompt-tokens-details
   --api-key "$VLLM_API_KEY"
   --host 0.0.0.0
-  --port 8000
+  --port 8001
 )
 [ "$TP" = 2 ] && args+=(--enable-batch-sharded-sampling)
 [ -n "${MNBT:-}" ] && args+=(--max-num-batched-tokens "$MNBT")
@@ -261,7 +261,7 @@ if [ -n "${EXTRA:-}" ]; then
 fi
 
 log "starting $SERVED_NAME profile=$PROFILE_RESOLVED tp=$TP len=$MAXLEN kv=$KV_DTYPE gmu=$GMU seqs=$MAXSEQS"
-log "OpenAI API http://127.0.0.1:${PORT:-8000}/v1  model=$SERVED_NAME"
+log "OpenAI API listening on 0.0.0.0:8001/v1  model=$SERVED_NAME"
 
 server_pid=
 cleanup() {
@@ -277,7 +277,7 @@ server_pid=$!
 
 ready=0
 for _ in $(seq 1 360); do
-  if python3 -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2).read()' 2>/dev/null; then
+  if python3 -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8001/health", timeout=2).read()' 2>/dev/null; then
     ready=1
     break
   fi
@@ -297,7 +297,7 @@ if [ "$WARMUP" != 0 ]; then
     *) : "${WARMUP_TOKENS:=34000}" "${WARMUP_STREAMS:=8}" ;;
   esac
   export INKLING_MODEL="$SERVED_NAME" VLLM_API_KEY
-  if ! python3 /warmup.py --port 8000 --tokens "$WARMUP_TOKENS" --streams "$WARMUP_STREAMS"; then
+  if ! python3 /warmup.py --tokens "$WARMUP_TOKENS" --streams "$WARMUP_STREAMS"; then
     log "warm-up failed; the server stays up"
   fi
 fi
@@ -307,7 +307,7 @@ profile=$PROFILE_RESOLVED
 model=$SERVED_NAME
 max_model_len=$MAXLEN
 kv_cache_dtype=$KV_DTYPE
-api=http://127.0.0.1:${PORT:-8000}/v1
+api=http://0.0.0.0:8001/v1
 EOF
 
 wait "$server_pid"

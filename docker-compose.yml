@@ -19,9 +19,9 @@ services:
       VLLM_API_KEY: ${VLLM_API_KEY:-}
       HF_TOKEN: ${HF_TOKEN:-}
       WARMUP: ${WARMUP:-1}
-      PORT: ${PORT:-8000}
+      PORT: ${PORT:-8001}
     ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8000}:8000"
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8001}:8001"
     volumes:
       - ./data/models:/model
       - ./data/cache:/root/.cache
@@ -32,7 +32,7 @@ services:
       - ./scripts/warmup.py:/warmup.py:ro
     entrypoint: ["/bin/bash", "/entrypoint.sh"]
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       start_period: 1800s
