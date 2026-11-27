@@ -49,7 +49,7 @@ case "$PROFILE_RESOLVED" in
     : "${EMBED_HOST:=1}" "${ASYNC:=0}"
     ;;
   1gpu-262k)
-    : "${TP:=1}" "${MAXLEN:=262144}" "${KV_DTYPE:=fp8}" "${CG_MAX:=16}" "${PLP_CHUNK:=64}"
+    : "${TP:=1}" "${MAXLEN:=204800}" "${KV_DTYPE:=fp8}" "${CG_MAX:=16}" "${PLP_CHUNK:=64}"
     : "${NONTORCH_MB:=256}" "${MNBT:=1024}" "${MAXSEQS:=2}" "${SCONV_TAIL:=1}" "${GMU:=1.0}"
     : "${KV_MARGIN_MB:=512}" "${EMBED_HOST:=1}" "${ASYNC:=0}"
     if [ -z "${SPEC_SCHED+x}" ]; then SPEC_SCHED=""; fi
@@ -71,7 +71,7 @@ esac
 : "${TP:=2}" "${KV_DTYPE:=bfloat16}" "${MAXSEQS:=8}" "${GMU:=0.97}" "${CG_MAX:=64}"
 : "${SPEC:=1}" "${W8:=attn,head,markov,draft}" "${HOSTAR:=1}" "${CEAR:=1}"
 : "${ATTN_SPLITK:=5}" "${FAR_ATTN:=0}" "${ALIGN_MODE:=auto}" "${ATTN_RES_2PASS:=1}"
-: "${SCONV_TAIL:=0}" "${EMBED_HOST:=0}" "${PLP_CHUNK:=1024}" "${ASYNC:=1}" "${MM:=0}"
+: "${SCONV_TAIL:=0}" "${EMBED_HOST:=0}" "${PLP_CHUNK:=1024}" "${ASYNC:=1}" "${MM:=1}"
 : "${WARMUP:=1}" "${SERVED_NAME:=inkling-2-mini}"
 
 if [ "$TP" = 1 ]; then CEAR=0; fi

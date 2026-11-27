@@ -43,17 +43,17 @@ Stop with `docker compose down`. That leaves `data/` in place. `docker compose d
 
 ## Profiles
 
-Set `PROFILE` in `.env` (see `.env.example`). `auto` is the recipe's one-GPU 262K FP8 profile (`launch/1gpu.sh` with `PROFILE=262k`), on GPU 1, with two concurrent requests.
+Set `PROFILE` in `.env` (see `.env.example`). `auto` uses the recipe's one-GPU FP8 memory settings (`launch/1gpu.sh` with `PROFILE=262k`) with a 204,800-token cap and the vision tower on. It runs on GPU 1 with two concurrent requests.
 
 | Profile | GPUs | Context | KV | What it is |
 |---|---|---|---|---|
-| `1gpu-262k` | 1, headless | 262,144 | FP8 E4M3 | Default. Recipe `PROFILE=262k` |
+| `1gpu-262k` | 1, headless | 204,800 | FP8 E4M3 | Default. Recipe 262K knobs, shorter cap, vision on |
 | `1gpu-128k` | 1, headless | 131,072 | BF16 | Recipe `PROFILE=128k` |
 | `2gpu-262k` | 2 | 262,144 | BF16 | Set `NVIDIA_VISIBLE_DEVICES=0,1` |
 | `2gpu-512k` | 2 | 524,288 | BF16 | Same decode speed as 2-GPU 262K, longer prefill |
 | `2gpu-1m` | 2 | 1,048,576 | FP8 | Long prefill is slow on Ampere |
 
-These profiles use the recipe's memory settings, including `gpu-memory-utilization` 1.0 on one GPU. The card has to be free. A display or another process on it makes the server fail at startup.
+These profiles use the recipe's memory settings, including `gpu-memory-utilization` 1.0 on one GPU. The card has to be free. A display or another process on it makes the server fail at startup. Vision is on by default (`MM=1`). The recipe only smoke-tested that tower on two GPUs; the shorter 204,800-token cap is what leaves room for it on one card.
 
 Published single-stream decode on a headless 3090 at 280 W, from the recipe (temp 0, reasoning effort low, DSpark k=7):
 
@@ -74,6 +74,8 @@ Code is faster because the drafter accepts more tokens. Prefill on those runs al
 | `PROFILE` | `auto` | Profile from the table |
 | `NVIDIA_VISIBLE_DEVICES` | `1` | Which GPU the container sees. `0,1` or `all` for two cards |
 | `MAXSEQS` | `2` on one GPU | Concurrent requests. Two-GPU profiles default higher unless this is set |
+| `MAXLEN` | `204800` on the default profile | Context cap in tokens. `262144` restores the recipe's full one-GPU cap |
+| `MM` | `1` | Vision tower. `0` adds `--language-model-only` |
 | `BIND_ADDRESS` | `0.0.0.0` | Interface the published port binds |
 | `PORT` | `8001` | Host and container port |
 | `VLLM_API_KEY` | generated | Bearer token. Empty keeps the key already in `data/state/api-key` |
