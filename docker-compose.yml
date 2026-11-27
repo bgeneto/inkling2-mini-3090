@@ -14,7 +14,7 @@ services:
         soft: -1
         hard: -1
     environment:
-      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-0}
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-1}
       PROFILE: ${PROFILE:-auto}
       VLLM_API_KEY: ${VLLM_API_KEY:-}
       HF_TOKEN: ${HF_TOKEN:-}

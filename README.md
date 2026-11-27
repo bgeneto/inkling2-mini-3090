@@ -47,7 +47,7 @@ Set `PROFILE` in `.env` (see `.env.example`). `auto` selects `1gpu-262k` when th
 
 | Profile | GPUs | Context | KV | What it is |
 |---|---|---|---|---|
-| `1gpu-262k` | 1, headless | 262,144 | FP8 E4M3 | The single-GPU profile from the recipe. `GPU=0` by default |
+| `1gpu-262k` | 1, headless | 262,144 | FP8 E4M3 | Default profile on an idle card. GPU 1, two concurrent requests |
 | `1gpu-128k` | 1, headless | 131,072 | BF16 | Faster long prefill, half the context |
 | `1gpu-desktop` | 1, display attached | 81,920 | FP8 | Same kernels, memory left for the display. Not a published number |
 | `2gpu-262k` | 2 | 262,144 | BF16 | Set `NVIDIA_VISIBLE_DEVICES=0,1` |
@@ -73,7 +73,8 @@ Code is faster because the drafter accepts more tokens. Prefill on those runs al
 | Variable | Default | Effect |
 |---|---|---|
 | `PROFILE` | `auto` | Profile from the table |
-| `NVIDIA_VISIBLE_DEVICES` | `0` | Which GPU the container sees. `0,1` or `all` for two cards |
+| `NVIDIA_VISIBLE_DEVICES` | `1` | Which GPU the container sees. `0,1` or `all` for two cards |
+| `MAXSEQS` | `2` on one GPU | Concurrent requests. Two-GPU profiles default higher unless this is set |
 | `BIND_ADDRESS` | `0.0.0.0` | Interface the published port binds |
 | `PORT` | `8001` | Host and container port |
 | `VLLM_API_KEY` | generated | Bearer token. Empty keeps the key already in `data/state/api-key` |

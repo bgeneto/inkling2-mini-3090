@@ -53,12 +53,12 @@ fi
 case "$PROFILE_RESOLVED" in
   1gpu-128k)
     : "${TP:=1}" "${MAXLEN:=131072}" "${KV_DTYPE:=bfloat16}" "${CG_MAX:=32}" "${PLP_CHUNK:=128}"
-    : "${MNBT:=1024}" "${MAXSEQS:=4}" "${SCONV_TAIL:=1}" "${GMU:=1.0}" "${KV_MARGIN_MB:=512}"
+    : "${MNBT:=1024}" "${MAXSEQS:=2}" "${SCONV_TAIL:=1}" "${GMU:=1.0}" "${KV_MARGIN_MB:=512}"
     : "${EMBED_HOST:=1}" "${ASYNC:=0}"
     ;;
   1gpu-262k)
     : "${TP:=1}" "${MAXLEN:=262144}" "${KV_DTYPE:=fp8}" "${CG_MAX:=16}" "${PLP_CHUNK:=64}"
-    : "${NONTORCH_MB:=256}" "${MNBT:=1024}" "${MAXSEQS:=4}" "${SCONV_TAIL:=1}" "${GMU:=1.0}"
+    : "${NONTORCH_MB:=256}" "${MNBT:=1024}" "${MAXSEQS:=2}" "${SCONV_TAIL:=1}" "${GMU:=1.0}"
     : "${KV_MARGIN_MB:=512}" "${EMBED_HOST:=1}" "${ASYNC:=0}"
     if [ -z "${SPEC_SCHED+x}" ]; then SPEC_SCHED=""; fi
     ;;
