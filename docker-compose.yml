@@ -7,14 +7,16 @@ services:
     restart: unless-stopped
     init: true
     ipc: host
-    gpus: all
+    gpus:
+      - driver: nvidia
+        device_ids: ["${GPU:-1}"]
+        capabilities: [gpu]
     stop_grace_period: 30s
     ulimits:
       memlock:
         soft: -1
         hard: -1
     environment:
-      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-1}
       PROFILE: ${PROFILE:-auto}
       VLLM_API_KEY: ${VLLM_API_KEY:-}
       HF_TOKEN: ${HF_TOKEN:-}
