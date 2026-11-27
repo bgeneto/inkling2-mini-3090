@@ -1,0 +1,39 @@
+name: inkling2-mini-3090
+
+services:
+  inkling:
+    image: vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e
+    container_name: inkling2-mini-3090
+    restart: unless-stopped
+    init: true
+    ipc: host
+    gpus: all
+    stop_grace_period: 30s
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    environment:
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-0}
+      PROFILE: ${PROFILE:-auto}
+      VLLM_API_KEY: ${VLLM_API_KEY:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+      WARMUP: ${WARMUP:-1}
+      PORT: ${PORT:-8000}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8000}:8000"
+    volumes:
+      - ./data/models:/model
+      - ./data/cache:/root/.cache
+      - ./data/state:/state
+      - ./patches:/patches:ro
+      - ./config/pins.env:/config/pins.env:ro
+      - ./scripts/entrypoint.sh:/entrypoint.sh:ro
+      - ./scripts/warmup.py:/warmup.py:ro
+    entrypoint: ["/bin/bash", "/entrypoint.sh"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 1800s
+      retries: 20

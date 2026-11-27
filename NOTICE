@@ -1,0 +1,18 @@
+This repository serves thinkingmachines/Inkling-2-Mini on RTX 3090s by mounting
+the Ampere file overlays from:
+
+  https://github.com/lulakien/inkling2-mini-3090-recipe
+  commit 9f246b3a10da0d5d037c1efbaf39a45203c791b5
+
+Those overlays, and the vLLM image they patch
+(vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e),
+are derived from vLLM (Apache-2.0). patches/gdc.py and patches/triton_driver.py
+are derived from Triton (MIT). Original license headers in those files are kept.
+
+The checkpoint is thinkingmachines/Inkling-2-Mini at revision
+ed40e7da625f594fc9c4990f5f66be24873c22d7 (Apache-2.0). Weights are downloaded
+on first start and are not included here.
+
+Performance figures in the README are the measurements published by the
+recipe above, on headless RTX 3090s at a 280 W cap with gpu-unlock. They are
+not a claim about any other machine.

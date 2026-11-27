@@ -1,0 +1,10 @@
+.env
+data/
+
+.tavily/
+.claude/
+.cursor/
+
+__pycache__/
+*.py[cod]
+*.log
