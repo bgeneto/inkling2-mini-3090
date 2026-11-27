@@ -18,7 +18,7 @@ docker compose up -d
 docker compose logs -f
 ```
 
-The API listens on `0.0.0.0:8001` (`http://<server>:8001/v1`). The model name is `inkling-2-mini`. If `VLLM_API_KEY` is empty, the first boot writes a key to `data/state/api-key` and prints it in the log.
+The API listens on `0.0.0.0:8001` (`http://<server>:8001/v1`). The model name defaults to `inkling-2-mini` (`SERVED_NAME` in `.env`). If `VLLM_API_KEY` is empty, the first boot writes a key to `data/state/api-key` and prints it in the log.
 
 ```bash
 bash scripts/smoke.sh
@@ -72,6 +72,7 @@ Code is faster because the drafter accepts more tokens. Prefill on those runs al
 | Variable | Default | Effect |
 |---|---|---|
 | `PROFILE` | `auto` | Profile from the table |
+| `SERVED_NAME` | `inkling-2-mini` | Name clients send as `model` |
 | `GPU` | `1` | Host GPU index. `gpus: all` was ignoring the old env var and leaving the process on GPU 0 |
 | `MAXSEQS` | `2` on one GPU | Concurrent requests. Two-GPU profiles default higher unless this is set |
 | `MAXLEN` | `204800` on the default profile | Context cap in tokens. `262144` restores the recipe's full one-GPU cap |

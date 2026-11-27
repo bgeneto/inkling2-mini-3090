@@ -18,6 +18,7 @@ services:
         hard: -1
     environment:
       PROFILE: ${PROFILE:-auto}
+      SERVED_NAME: ${SERVED_NAME:-inkling-2-mini}
       VLLM_API_KEY: ${VLLM_API_KEY:-}
       HF_TOKEN: ${HF_TOKEN:-}
       WARMUP: ${WARMUP:-1}
