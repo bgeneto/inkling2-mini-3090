@@ -126,8 +126,28 @@ ensure_api_key() {
 
 download_model() {
   if [ -f "$MODEL_DIR/config.json" ]; then
-    log "checkpoint present at $MODEL_DIR"
-    return
+    local ident ident_rc=0
+    ident=$(python3 - "$MODEL_DIR/config.json" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+arch = cfg.get("architectures") or []
+model_type = cfg.get("model_type") or ""
+text = cfg.get("text_config") or {}
+limit = text.get("model_max_length") or cfg.get("max_position_embeddings")
+if model_type == "inkling2_loop" or "Inkling2LoopForConditionalGeneration" in arch:
+    print(f"inkling2_loop model_max_length={limit}")
+    raise SystemExit(0)
+print(f"model_type={model_type or 'unknown'} architectures={arch or ['?']} max_position_embeddings={cfg.get('max_position_embeddings')}")
+raise SystemExit(1)
+PY
+    ) || ident_rc=$?
+    if [ "$ident_rc" -eq 0 ]; then
+      log "checkpoint present at $MODEL_DIR ($ident)"
+      return
+    fi
+    log "refusing $MODEL_DIR: $ident"
+    log "that directory is not $MODEL_REPO. Move data/models aside and restart so the Inkling checkpoint can be downloaded."
+    exit 1
   fi
   log "downloading $MODEL_REPO @ $MODEL_REVISION"
   python3 -c 'import hf_transfer' 2>/dev/null || python3 -m pip install -q hf_transfer || true

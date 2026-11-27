@@ -87,7 +87,7 @@ Changing a patch means deleting `data/cache`. The Triton and inductor caches are
 
 ## Layout
 
-`patches/` is the recipe's overlay set, including `patches/hostar` and `patches/diffs`. `config/pins.env` records the image digest, checkpoint revision, and recipe commit. `scripts/entrypoint.sh` downloads the checkpoint if `data/models/config.json` is missing, copies the 27 overlay files onto the image's vLLM and Triton packages, links `/hostar`, and starts the server.
+`patches/` is the recipe's overlay set, including `patches/hostar` and `patches/diffs`. `config/pins.env` records the image digest, checkpoint revision, and recipe commit. `scripts/entrypoint.sh` downloads the checkpoint when `data/models` is empty. If `config.json` is present but is not Inkling-2-Mini, startup stops instead of serving that other model. It then copies the 27 overlay files onto the image's vLLM and Triton packages, links `/hostar`, and starts the server.
 
 The image digest is `vllm/vllm-openai@sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e` (vLLM `0.1.dev25855+g7cb5dae22`). The checkpoint revision is `ed40e7da625f594fc9c4990f5f66be24873c22d7`.
 
