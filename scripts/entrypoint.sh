@@ -24,21 +24,13 @@ read -r GPU_USED_MIB GPU_TOTAL_MIB GPU_POWER_W <<< "$gpu_line"
 resolve_profile() {
   local asked=${PROFILE:-auto}
   case "$asked" in
-    auto)
-      if [ "$GPU_USED_MIB" -gt 1024 ]; then
-        echo 1gpu-desktop
-      else
-        echo 1gpu-262k
-      fi
-      ;;
-    262k | 1gpu | 1gpu-262k) echo 1gpu-262k ;;
+    auto | 262k | 1gpu | 1gpu-262k) echo 1gpu-262k ;;
     128k | 1gpu-128k) echo 1gpu-128k ;;
-    desktop | 1gpu-desktop) echo 1gpu-desktop ;;
     2gpu | 2gpu-262k) echo 2gpu-262k ;;
     2gpu-512k | 512k) echo 2gpu-512k ;;
     2gpu-1m | 1m) echo 2gpu-1m ;;
     *)
-      log "PROFILE must be auto, 1gpu-262k, 1gpu-128k, 1gpu-desktop, 2gpu-262k, 2gpu-512k, or 2gpu-1m"
+      log "PROFILE must be auto, 1gpu-262k, 1gpu-128k, 2gpu-262k, 2gpu-512k, or 2gpu-1m"
       exit 1
       ;;
   esac
@@ -61,19 +53,6 @@ case "$PROFILE_RESOLVED" in
     : "${NONTORCH_MB:=256}" "${MNBT:=1024}" "${MAXSEQS:=2}" "${SCONV_TAIL:=1}" "${GMU:=1.0}"
     : "${KV_MARGIN_MB:=512}" "${EMBED_HOST:=1}" "${ASYNC:=0}"
     if [ -z "${SPEC_SCHED+x}" ]; then SPEC_SCHED=""; fi
-    ;;
-  1gpu-desktop)
-    # Same kernels as 1gpu-262k, but the card is already driving a display.
-    # Weights need ~16.7 GiB. Leaving the in-use memory plus 1 GiB puts the KV
-    # budget near 80K tokens of FP8, not the published 262K.
-    : "${TP:=1}" "${MAXLEN:=81920}" "${KV_DTYPE:=fp8}" "${CG_MAX:=16}" "${PLP_CHUNK:=64}"
-    : "${NONTORCH_MB:=256}" "${MNBT:=1024}" "${MAXSEQS:=2}" "${SCONV_TAIL:=1}"
-    : "${KV_MARGIN_MB:=512}" "${EMBED_HOST:=1}" "${ASYNC:=0}"
-    if [ -z "${GMU:-}" ]; then
-      GMU=$(python3 -c 'used, total = int("'"$GPU_USED_MIB"'"), int("'"$GPU_TOTAL_MIB"'"); reserve = used + 1024; gmu = (total - reserve) / total; print(f"{max(0.50, min(0.90, gmu)):.3f}")')
-    fi
-    if [ -z "${SPEC_SCHED+x}" ]; then SPEC_SCHED=""; fi
-    log "desktop profile: context ${MAXLEN}, FP8 KV, GMU ${GMU}. Published 262K numbers need a headless GPU (PROFILE=1gpu-262k)."
     ;;
   2gpu-262k)
     : "${TP:=2}" "${MAXLEN:=262144}" "${MAXSEQS:=8}" "${GMU:=0.97}" "${CG_MAX:=64}"
@@ -101,7 +80,7 @@ if [ "$GPU_POWER_W" != 280 ]; then
 fi
 gmu_millis=$(python3 -c 'print(int(float("'"$GMU"'") * 1000))')
 if [ "$GPU_USED_MIB" -gt 1024 ] && [ "$gmu_millis" -ge 950 ]; then
-  log "warning: ${GPU_USED_MIB} MiB is already in use and GMU=${GMU} claims almost the whole card. The display can stall. Use PROFILE=1gpu-desktop on a shared GPU."
+  log "warning: ${GPU_USED_MIB} MiB is already in use and GMU=${GMU} is the recipe's full-card setting. Free that GPU before this server can boot."
 fi
 
 ensure_api_key() {
@@ -292,7 +271,10 @@ cleanup() {
 }
 trap 'cleanup; exit 0' TERM INT
 
-python3 -m vllm.entrypoints.openai.api_server "${args[@]}" &
+# The image entrypoint is `vllm serve`. The deprecated api_server module
+# leaves EngineArgs.model at its default (Qwen/Qwen3-0.6B) and ignores the
+# checkpoint path stored in model_tag.
+vllm serve "${args[@]}" &
 server_pid=$!
 
 ready=0
@@ -312,10 +294,7 @@ done
 log "server is up"
 
 if [ "$WARMUP" != 0 ]; then
-  case "$PROFILE_RESOLVED" in
-    1gpu-desktop) : "${WARMUP_TOKENS:=2048}" "${WARMUP_STREAMS:=2}" ;;
-    *) : "${WARMUP_TOKENS:=34000}" "${WARMUP_STREAMS:=8}" ;;
-  esac
+  : "${WARMUP_TOKENS:=34000}" "${WARMUP_STREAMS:=8}"
   export INKLING_MODEL="$SERVED_NAME" VLLM_API_KEY
   if ! python3 /warmup.py --tokens "$WARMUP_TOKENS" --streams "$WARMUP_STREAMS"; then
     log "warm-up failed; the server stays up"

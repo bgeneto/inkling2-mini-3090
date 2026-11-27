@@ -43,18 +43,17 @@ Stop with `docker compose down`. That leaves `data/` in place. `docker compose d
 
 ## Profiles
 
-Set `PROFILE` in `.env` (see `.env.example`). `auto` selects `1gpu-262k` when the chosen GPU has under 1 GiB in use, and `1gpu-desktop` otherwise.
+Set `PROFILE` in `.env` (see `.env.example`). `auto` is the recipe's one-GPU 262K FP8 profile (`launch/1gpu.sh` with `PROFILE=262k`), on GPU 1, with two concurrent requests.
 
 | Profile | GPUs | Context | KV | What it is |
 |---|---|---|---|---|
-| `1gpu-262k` | 1, headless | 262,144 | FP8 E4M3 | Default profile on an idle card. GPU 1, two concurrent requests |
-| `1gpu-128k` | 1, headless | 131,072 | BF16 | Faster long prefill, half the context |
-| `1gpu-desktop` | 1, display attached | 81,920 | FP8 | Same kernels, memory left for the display. Not a published number |
+| `1gpu-262k` | 1, headless | 262,144 | FP8 E4M3 | Default. Recipe `PROFILE=262k` |
+| `1gpu-128k` | 1, headless | 131,072 | BF16 | Recipe `PROFILE=128k` |
 | `2gpu-262k` | 2 | 262,144 | BF16 | Set `NVIDIA_VISIBLE_DEVICES=0,1` |
 | `2gpu-512k` | 2 | 524,288 | BF16 | Same decode speed as 2-GPU 262K, longer prefill |
 | `2gpu-1m` | 2 | 1,048,576 | FP8 | Long prefill is slow on Ampere |
 
-`PROFILE=1gpu-262k` on a card that is already driving a display can stall that display. Use `1gpu-desktop` there.
+These profiles use the recipe's memory settings, including `gpu-memory-utilization` 1.0 on one GPU. The card has to be free. A display or another process on it makes the server fail at startup.
 
 Published single-stream decode on a headless 3090 at 280 W, from the recipe (temp 0, reasoning effort low, DSpark k=7):
 
